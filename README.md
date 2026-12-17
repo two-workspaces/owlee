@@ -8,7 +8,7 @@
 
 Open the Railway domain and sign in with `ADMIN_EMAIL` and the generated `ADMIN_PASSWORD` from the Owlee service's Variables tab. Set your email before deploying; it defaults to `admin@example.com`. The template creates the owner (Owlee's root account) on the first start, before the first visitor arrives, so the public setup link is never shown and nobody else can claim the instance. Change the password in Owlee afterwards; editing the variables later does not reset an existing account.
 
-Sign-up is closed. Add people with a workspace invite or in Admin > Users. Sign-in and ingest are rate limited per visitor address.
+Sign-up is closed. Add people with a workspace invite or in Admin > Users. Sign-in and ingest are rate limited per visitor address; the template tells Owlee how to read the visitor's address behind Railway's edge.
 
 Owlee 0.1.0 is its first release. Each upgrade migrates the database forward with no way back, so back up Postgres before taking a template update.
 
@@ -33,7 +33,7 @@ The included private Postgres service stores everything: accounts, checks, error
 
 Notifications go out by webhook, Slack, Discord and Telegram on every plan. Email alerts, invitations by mail and password resets need an SMTP server, and Railway only allows outbound SMTP on the Pro plan; an HTTPS mail relay or the other channels work everywhere. For a status page or short links on your own hostname, add the domain in Railway's Networking settings, then verify it in Owlee.
 
-**Memory.** MEMORY_LINE
+**Memory.** Measured on Railway with both services capped at 0.5 GB and at 1 GB: about 50 MB for Owlee and 100 MB for Postgres at rest, and at most 160 MB for Owlee while 12 clients sent errors, page views and API requests (about 100 requests a second). That is roughly $1.50 a month in memory at rest, plus CPU, storage and traffic; it fits the Free plan. Error replays and long log retention grow the database, so watch the Postgres volume.
 
 ## Why Deploy Owlee on Railway?
 

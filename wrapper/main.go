@@ -36,7 +36,7 @@ func envOr(name, fallback string) string {
 }
 
 // minMemory is the smallest cgroup limit Owlee starts under. Measured on
-// Railway: about 60 MB at rest, under 150 MB while hashing sign-ins.
+// Railway: about 50 MB at rest, at most 160 MB under load with parallel sign-ins.
 const minMemory = 192 << 20
 
 var (

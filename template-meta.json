@@ -3,5 +3,6 @@
   "short_name": "Owlee",
   "description": "Uptime monitor, status pages, error tracking, logs and web analytics",
   "category": "Observability",
-  "image": "https://raw.githubusercontent.com/coollabsio/owlee/v0.1.0/apps/web/public/favicon.svg"
+  "image": "https://raw.githubusercontent.com/coollabsio/owlee/v0.1.0/apps/web/public/favicon.svg",
+  "id": "7309b691-e820-4759-a242-93ef70f5f594"
 }
