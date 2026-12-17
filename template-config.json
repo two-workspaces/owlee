@@ -1,0 +1,142 @@
+{
+  "buckets": {},
+  "services": {
+    "e0da3430-bb82-487d-9ac4-594473e8a623": {
+      "icon": "https://raw.githubusercontent.com/coollabsio/owlee/v0.1.0/apps/web/public/favicon.svg",
+      "name": "Owlee",
+      "build": {
+        "dockerfilePath": "Dockerfile"
+      },
+      "source": {
+        "repo": "https://github.com/two-workspaces/owlee",
+        "rootDirectory": null
+      },
+      "deploy": {
+        "healthcheckPath": "/api/health/ready",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "volumeMounts": {},
+      "networking": {
+        "serviceDomains": {
+          "<hasDomain>:8080": {
+            "port": 8080
+          }
+        },
+        "tcpProxies": {}
+      },
+      "variables": {
+        "PORT": {
+          "defaultValue": "8080",
+          "description": "Web port. Keep it in sync with the public domain.",
+          "isOptional": false
+        },
+        "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": {
+          "defaultValue": "600",
+          "description": "Allows time for Postgres on the first start.",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "20",
+          "description": "Lets Owlee finish requests and checks on a redeploy.",
+          "isOptional": false
+        },
+        "OWLEE_PUBLIC_ORIGIN": {
+          "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}",
+          "description": "The address people open. Change it when you add your own domain.",
+          "isOptional": false
+        },
+        "OWLEE_APP_KEY": {
+          "defaultValue": "${{secret(42, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}A=",
+          "description": "Encrypts saved secrets (base64 of 32 bytes). Keep it with your backups and never change it.",
+          "isOptional": false
+        },
+        "ADMIN_EMAIL": {
+          "defaultValue": "admin@example.com",
+          "description": "Owner email, used only on the first start. Set it before deploying.",
+          "isOptional": false
+        },
+        "ADMIN_PASSWORD": {
+          "defaultValue": "${{secret(24, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Owner password, used only on the first start. Change it in Owlee afterwards.",
+          "isOptional": false
+        },
+        "OWLEE_DATABASE_URL": {
+          "defaultValue": "postgresql://${{Postgres.POSTGRES_USER}}:${{Postgres.POSTGRES_PASSWORD}}@${{Postgres.RAILWAY_PRIVATE_DOMAIN}}:5432/${{Postgres.POSTGRES_DB}}?sslmode=disable",
+          "description": "Private Postgres connection.",
+          "isOptional": false
+        },
+        "OWLEE_PROXY_HOPS": {
+          "defaultValue": "1",
+          "description": "Railway's edge is one proxy in front of Owlee, so rate limits see the visitor's address.",
+          "isOptional": false
+        },
+        "OWLEE_TRUSTED_PROXIES": {
+          "defaultValue": "100.64.0.0/10",
+          "description": "Railway's edge network, whose X-Forwarded-For Owlee reads.",
+          "isOptional": false
+        },
+        "OWLEE_UPDATE_CHECK": {
+          "defaultValue": "false",
+          "description": "New versions arrive as template updates, so the in-app update notice is off.",
+          "isOptional": false
+        }
+      }
+    },
+    "a851425f-28b8-4403-abe5-69ab46628689": {
+      "icon": "https://devicons.railway.com/i/postgresql.svg",
+      "name": "Postgres",
+      "build": {},
+      "deploy": {
+        "requiredMountPath": "/var/lib/postgresql/data",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10,
+        "startCommand": "/bin/sh -c 'm=$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case \"$m\" in \"\"|max) m=8000000000;; esac; sb=$((m / 1048576 / 8)); [ $sb -gt 128 ] && sb=128; [ $sb -lt 32 ] && sb=32; exec docker-entrypoint.sh postgres -c shared_buffers=${sb}MB'"
+      },
+      "source": {
+        "image": "postgres:17.12-alpine"
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      },
+      "volumeMounts": {
+        "8bcd6e57-c628-4244-9a38-d0717cd9ec85": {
+          "mountPath": "/var/lib/postgresql/data"
+        }
+      },
+      "variables": {
+        "POSTGRES_USER": {
+          "defaultValue": "postgres",
+          "description": "Private database user.",
+          "isOptional": false
+        },
+        "POSTGRES_PASSWORD": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Database password, generated at deploy.",
+          "isOptional": false
+        },
+        "POSTGRES_DB": {
+          "defaultValue": "owlee",
+          "description": "Database created on the first start.",
+          "isOptional": false
+        },
+        "PGDATA": {
+          "defaultValue": "/var/lib/postgresql/data/pgdata",
+          "description": "Data directory: a folder inside the volume (the volume root holds lost+found).",
+          "isOptional": false
+        },
+        "DATABASE_URL": {
+          "defaultValue": "postgresql://${{POSTGRES_USER}}:${{POSTGRES_PASSWORD}}@${{RAILWAY_PRIVATE_DOMAIN}}:5432/${{POSTGRES_DB}}",
+          "description": "Connection string on the private network, for your own tools.",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "60",
+          "description": "Lets Postgres shut down cleanly on a redeploy.",
+          "isOptional": false
+        }
+      }
+    }
+  }
+}
